@@ -42,6 +42,8 @@ By default, setup adds a PATH block to existing Bash and Zsh files and preserves
 
 If you use the GitHub CLI token switcher, `gh auth status` checks the selected profile. Use the real GitHub CLI binary for native login and Git credential setup. To audit a directory of Git repositories, run `gh-token-switcher --all /repo`. It lists local repositories and checks GitHub access with the appropriate profile.
 
+The [switcher integration and refresh guide](https://github.com/matheusmlopess/GPTplugins/blob/main/plugins/github-cli-token-switcher/docs/INTEGRATION.md) explains where to edit each project and how to refresh the installed commands. It lives in the private GPTplugins repository.
+
 ## Save local configuration versions
 
 ```text

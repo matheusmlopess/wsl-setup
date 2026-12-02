@@ -64,6 +64,8 @@ Save --> Encrypt --> Private repo --> Preview on new machine --> Apply
 | Rollback | `teardown --dry-run` | Previews how setup can be undone. Run `teardown` to apply. |
 | Agent workflows | [AGENTS.md](AGENTS.md) | Gives Codex and Claude Code instructions for running these commands. |
 
+**Optional GitHub profiles:** [GPTplugins](https://github.com/matheusmlopess/GPTplugins) provides the standalone GitHub CLI switcher (private repository). It works in any checkout. See the [integration and refresh guide](https://github.com/matheusmlopess/GPTplugins/blob/main/plugins/github-cli-token-switcher/docs/INTEGRATION.md).
+
 ## How to run
 
 ### 1. Install and check
