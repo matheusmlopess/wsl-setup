@@ -70,10 +70,10 @@ if "$SHELL_SMOKE"; then
   done
 fi
 if ! "$DRY_RUN" && has gh; then
-  if timeout -k 2s 10s gh auth token >/dev/null 2>&1; then
-    printf '[OK] GitHub CLI has a credential configured\n'
+  if timeout -k 2s 10s gh auth status >/dev/null 2>&1; then
+    printf '[OK] GitHub CLI authentication is valid\n'
   else
-    printf '[INFO] GitHub CLI credential unavailable. Run gh auth login if needed.\n'
+    printf '[INFO] GitHub CLI authentication unavailable. Check gh auth status in your terminal.\n'
   fi
 fi
 for name in "${MANAGED_FILES[@]}"; do

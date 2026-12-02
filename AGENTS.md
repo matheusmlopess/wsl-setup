@@ -21,3 +21,5 @@ Use `wsl-setup` from any directory when installed. Otherwise invoke `bash /absol
 Use the user's account. Git authentication, sudo passwords, and key transfer are interactive when needed. Keep keys, authentication files, plaintext snapshots, and personal configuration out of Git. Publish only an encrypted archive to the verified private profile repository when asked. Summarize snapshot diffs by path or count by default. Raw diffs can contain credentials and private memory.
 
 Follow the public source and private profile workflow in [README.md](README.md). Use the existing package manifests and test fixtures for code changes.
+
+If the GitHub CLI token switcher is installed, use plain `gh` for GitHub actions. Use `GH_TOKEN_SWITCHER_PROFILE=personal gh …` or the enterprise equivalent only when the task calls for that profile. Preserve the saved default and check access with masked `gh auth status`. If the user asks to check a directory of repositories, use `gh-token-switcher --all PATH` when available.

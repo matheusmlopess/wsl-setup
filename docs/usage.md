@@ -40,6 +40,8 @@ By default, setup adds a PATH block to existing Bash and Zsh files and preserves
 
 `bash check.sh` checks package inventory, runs bounded tool startup probes in a temporary home, and reports configuration drift and cached Git status. A required package or tool failure returns a nonzero exit status. Optional tool failures are reported separately. Use `bash check.sh --dry-run` to inspect inventory and PATH without running the CLI probes. Use `bash check.sh --shell-smoke` to load your Bash and Zsh interactive startup files and check the PATH each one produces. This last mode runs the commands in your startup files.
 
+If you use the GitHub CLI token switcher, `gh auth status` checks the selected profile. Use the real GitHub CLI binary for native login and Git credential setup. To audit a directory of Git repositories, run `gh-token-switcher --all /repo`. It lists local repositories and checks GitHub access with the appropriate profile.
+
 ## Save local configuration versions
 
 ```text
