@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'HELP'
+Usage: wsl-setup <command> [options]
+
+  install-cli    Add this command to ~/.local/bin
+  uninstall-cli  Remove the command from ~/.local/bin
+  setup          Install packages and configure this account
+  check          Check packages, tools, and shell configuration
+  snapshot       Save dated local copies of dotfiles and assistant settings
+  profile        Export or restore an encrypted personal profile
+  sync           Preview or publish an environment snapshot
+  teardown       Preview or roll back the setup
+
+Run wsl-setup <command> --help for lifecycle options.
+HELP
+}
+
+command=${1:-help}
+case "$command" in
+  help|-h|--help) usage; exit 0 ;;
+  install-cli|uninstall-cli|setup|check|snapshot|profile|sync|teardown) shift ;;
+  *) printf 'Unknown command: %s\n' "$command" >&2; usage >&2; exit 2 ;;
+esac
+
+launcher=$(realpath -e -- "${BASH_SOURCE[0]}")
+repo=${launcher%/*}
+case "$command" in
+  setup|check|sync|teardown) exec bash "$repo/$command.sh" "$@" ;;
+  snapshot) exec python3 -B "$repo/lib/snapshot.py" "$@" ;;
+  profile) exec python3 -B "$repo/lib/profile.py" "$@" ;;
+esac
+
+if (( $# )); then usage >&2; exit 2; fi
+if (( EUID == 0 )); then
+  printf 'Run this command as the account that will use it.\n' >&2
+  exit 1
+fi
+
+bin="$HOME/.local/bin"
+link="$bin/wsl-setup"
+link_matches() {
+  [[ -L $link ]] && [[ $(readlink -- "$link") == "$launcher" ]]
+}
+
+if [[ $command == install-cli ]]; then
+  if link_matches; then
+    printf 'Already installed at %s\n' "$link"
+  elif [[ -e $link || -L $link ]]; then
+    printf 'A different command already exists at %s. Review it before installing.\n' "$link" >&2
+    exit 1
+  else
+    mkdir -p -- "$bin"
+    ln -sT -- "$launcher" "$link"
+    printf 'Installed %s\n' "$link"
+  fi
+  case ":$PATH:" in
+    *":$bin:"*) ;;
+    *) printf 'Add this line to your shell startup file and open a new terminal:\n%s\n' \
+      'export PATH="$HOME/.local/bin:$PATH"' ;;
+  esac
+elif link_matches; then
+  unlink -- "$link"
+  printf 'Removed %s\n' "$link"
+elif [[ -e $link || -L $link ]]; then
+  printf 'The command at %s points to a different installation.\n' "$link" >&2
+  exit 1
+else
+  printf 'No launcher installed at %s\n' "$link"
+fi

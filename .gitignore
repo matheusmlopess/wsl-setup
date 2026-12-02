@@ -1,0 +1,8 @@
+.codex
+.last_sync.local
+sync.log
+
+
+__pycache__/
+profile.key
+profile.tar.gpg

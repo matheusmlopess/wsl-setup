@@ -1,0 +1,34 @@
+name: Lifecycle smoke tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - ubuntu:24.04
+          - fedora:44
+          - archlinux:base
+          - registry.opensuse.org/opensuse/tumbleweed:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/container-smoke.sh "$IMAGE"
+        env:
+          IMAGE: ${{ matrix.image }}
+
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ripgrep
+      - run: bash tests/sync-smoke.sh
