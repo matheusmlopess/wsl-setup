@@ -110,6 +110,27 @@ read_package() {
   esac
 }
 
+# Private per-environment additions written by `wsl-setup env apply`. They stay out
+# of this public checkout and out of sync.sh, which publishes the base lists only.
+INVENTORY_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/wsl-setup/inventory"
+
+# Prints a base manifest followed by the environment overlay, first entry wins.
+# Pure Bash: minimal images (e.g. openSUSE) may not have awk before setup installs it.
+manifest_lines() {
+  local overlay="$INVENTORY_DIR/$1" line key
+  local -A seen=()
+  local -a fields
+  while IFS= read -r line || [[ $line ]]; do
+    [[ $line =~ ^[[:space:]]*(#|$) ]] && continue
+    read -ra fields <<< "$line"
+    if (( ${#fields[@]} >= 3 )); then key=${fields[1]}; else key=${fields[0]}; fi
+    key=${key%%:*}
+    [[ -n ${seen[$key]+x} ]] && continue
+    seen[$key]=1
+    printf '%s\n' "$line"
+  done < <(cat -- "$SCRIPT_DIR/$1"; if [[ -f $overlay && ! -L $overlay ]]; then printf '\n'; cat -- "$overlay"; fi)
+}
+
 tool_entries() {
   local entry rest
   while read -r entry rest || [[ $entry ]]; do

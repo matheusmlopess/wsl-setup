@@ -2,6 +2,19 @@
 
 Install and check a WSL or Linux development environment, version your settings, and restore them on a new machine. The `wsl-setup` command runs from any directory.
 
+## Vocabulary
+
+| Term | Meaning |
+|---|---|
+| **environment** | A named, encrypted set of your configuration (`enterprise`, `personal`, `aggregated`), one key each. |
+| **snapshot** | A dated local copy of your configuration, saved before every change. |
+| **profile** | The older single-archive backup (`profile export/restore`). Not the token switcher's GitHub profiles. |
+| **overlay** | Private per-environment package additions on top of the public base lists. |
+| **boundary** | A rule that keeps some files (e.g. personal memory) out of other environments. |
+| **sync** | Publishes the package inventory to this public repo; never your configuration. |
+
+More terms: [user tests vocabulary](docs/user-tests/README.md#vocabulary).
+
 ## Architecture
 
 ```mermaid
@@ -60,6 +73,7 @@ Save --> Encrypt --> Private repo --> Preview on new machine --> Apply
 | Local versions | `snapshot save` | Saves selected dotfiles, Claude settings and memories, and Codex configuration and memories. |
 | Snapshot diff | `snapshot diff` | Highlights additions and removals between the two latest saved versions. |
 | Encrypted profile | `profile export`, `profile restore` | Transfers personal settings using an encrypted archive and a separate key. |
+| Environments | `env export`, `env diff`, `env merge`, `env apply` | Keeps named environments (for example enterprise, personal, aggregated) apart, compares them, and adds whatever one lacks to another without deleting anything. See [Environments](#environments). |
 | Inventory sync | `sync --dry-run` | Previews changes to package inventory. Live sync supports private GitHub and local Git remotes. |
 | Rollback | `teardown --dry-run` | Previews how setup can be undone. Run `teardown` to apply. |
 | Agent workflows | [AGENTS.md](AGENTS.md) | Gives Codex and Claude Code instructions for running these commands. |
@@ -73,8 +87,8 @@ Save --> Encrypt --> Private repo --> Preview on new machine --> Apply
 Run as your normal user. Setup calls `sudo` for missing system packages. Supported package managers are APT, DNF, Pacman, and Zypper.
 
 ```bash
-git clone https://github.com/matheusmlopess/wsl-setup ~/repo/wsl_setup
-bash ~/repo/wsl_setup/wsl-setup install-cli
+git clone https://github.com/matheusmlopess/wsl-setup ~/repo/tooling/wsl-setup
+bash ~/repo/tooling/wsl-setup/wsl-setup install-cli
 export PATH="$HOME/.local/bin:$PATH"
 
 wsl-setup setup --dry-run
@@ -104,10 +118,10 @@ Install GnuPG as well as Git and Python 3. On the source machine, create the key
 ```bash
 wsl-setup profile keygen
 wsl-setup snapshot save
-wsl-setup profile export ~/repo/wsl-setup-profile/profile.tar.gpg
-git -C ~/repo/wsl-setup-profile add -- profile.tar.gpg
-git -C ~/repo/wsl-setup-profile commit -m "Update encrypted workstation profile"
-git -C ~/repo/wsl-setup-profile push
+wsl-setup profile export ~/repo/tooling/wsl-setup-profile/profile.tar.gpg
+git -C ~/repo/tooling/wsl-setup-profile add -- profile.tar.gpg
+git -C ~/repo/tooling/wsl-setup-profile commit -m "Update encrypted workstation profile"
+git -C ~/repo/tooling/wsl-setup-profile push
 ```
 
 On the new machine, install the public tool, authenticate Git for the private repository, and transfer the key separately. Replace `YOUR_USER` and the key path, then preview:
@@ -121,7 +135,11 @@ wsl-setup profile restore \
 
 Add `--apply` to the same command after reviewing the preview. Apply saves existing configuration before replacing files. If you already have the encrypted file locally, use `--archive /path/to/profile.tar.gpg` instead of `--repo`.
 
-### 4. Preview inventory sync or rollback
+### 4. Keep environments apart and port between them
+
+See [Environments](#environments).
+
+### 5. Preview inventory sync or rollback
 
 ```bash
 wsl-setup sync --dry-run
@@ -130,4 +148,49 @@ wsl-setup teardown --dry-run
 
 Sync requires a clean checkout on the remote base branch. Teardown preserves later edits and leaves system packages installed.
 
-[Full usage guide](docs/usage.md) | [Agent instructions](AGENTS.md) | [Starter templates](templates/README.md)
+## Environments
+
+Each machine is one named environment. The private profile repository holds one encrypted archive per environment, each with its own key, so exporting one never overwrites another.
+
+```text
+wsl-setup-profile/envs/
+  enterprise/profile.tar.gpg   key: keys/enterprise.key
+  personal/profile.tar.gpg     key: keys/personal.key
+  aggregated/profile.tar.gpg   key: keys/aggregated.key
+
+enterprise --+
+             +--> env merge --> aggregated      (union, nothing deleted)
+personal ----+
+enterprise ------> env apply ---> this machine   (append, preview first)
+```
+
+```mermaid
+flowchart LR
+    M1["Enterprise machine"] -- "env export enterprise" --> E["envs/enterprise"]
+    M2["Personal machine"] -- "env export personal" --> P["envs/personal"]
+    E --> Merge["env merge enterprise personal --into aggregated"]
+    P --> Merge
+    Merge --> A["envs/aggregated"]
+    E -- "env apply enterprise" --> M2
+    A -- "env apply aggregated" --> New["Another machine"]
+```
+
+| Command | Result |
+|---|---|
+| `env init NAME --repo-dir PATH` | Names this machine and remembers the private checkout. |
+| `env keygen NAME` | Creates `~/.local/state/wsl-setup/keys/NAME.key`. Copy it to each machine that should read NAME. |
+| `env export NAME [--apply]` | Saves this machine as NAME, including the private package overlay. |
+| `env list` | Shows environments, commit dates and which keys are present. |
+| `env diff A B` | Lists paths and packages that differ. `@local` means this machine. Contents are never printed. |
+| `env merge SRC... --into TARGET [--apply]` | Adds what the sources have and TARGET lacks, then re-encrypts TARGET. |
+| `env apply NAME [--mode append\|replace] [--apply]` | Brings NAME onto this machine. `append` is the default; a snapshot is saved first. |
+
+**Merge rules.** Nothing is deleted. Lines a source adds to a shell file, `.gitconfig` or package list go into a block marked `# >>> wsl-setup merge: from NAME >>>`; running again replaces that block. JSON settings are merged key by key and lists are unioned. When both sides set a different value, the target keeps its value and the key is reported as a conflict; `--prefer NAME` lets that source win. Memory files that differ get the source text appended under `## From NAME`.
+
+**Boundaries.** Rules in `~/.config/wsl-setup/env.json` decide what may cross. By default, Claude memory of projects matching `*-repo-personal*` stays in `personal`, and memory that came from `enterprise` never enters `personal`. Skipped files are listed in every preview.
+
+**Packages per environment.** The lists in this repository are the shared base. Additions for one environment live in `~/.config/wsl-setup/inventory/*.txt`, travel inside that environment's archive, and are read by `setup` and `check` on top of the base. `sync` publishes the base lists only.
+
+The single-file `profile export/restore` workflow still works. A `profile.tar.gpg` at the root of the private repository is read as the `enterprise` environment.
+
+[Full usage guide](docs/usage.md) | [Manual user tests](docs/user-tests/README.md) | [Agent instructions](AGENTS.md) | [Starter templates](templates/README.md)

@@ -43,7 +43,7 @@ while IFS= read -r line || [[ $line ]]; do
   elif ! package_installed "$PKG" && ! runtime_ready "$PKG"; then
     if [[ $TIER == required ]]; then required+=("$PKG"); else optional+=("$PKG"); fi
   fi
-done < "$SCRIPT_DIR/packages-desired.txt"
+done < <(manifest_lines packages-desired.txt)
 
 lock_state
 package_install_command
@@ -155,8 +155,8 @@ install_cli_tools() {
     fi
   done < <(tool_entries "$manifest")
 }
-install_cli_tools "$SCRIPT_DIR/npm-globals.txt" npm install --global --engine-strict --prefix "$TOOL_PREFIX"
-install_cli_tools "$SCRIPT_DIR/python-globals.txt" pipx install
+install_cli_tools <(manifest_lines npm-globals.txt) npm install --global --engine-strict --prefix "$TOOL_PREFIX"
+install_cli_tools <(manifest_lines python-globals.txt) pipx install
 
 if "$SET_SHELL"; then
   if "$DRY_RUN"; then

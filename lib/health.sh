@@ -36,7 +36,9 @@ check_commands() {
       [[ $entry && $entry != \#* ]] || continue
       cmd=${entry##*:}
       probe OPTIONAL "$cmd" "$probe_home"
-    done < "$project/$file.txt"
+    done < <(cat -- "$project/$file.txt"
+             overlay="${XDG_CONFIG_HOME:-$HOME/.config}/wsl-setup/inventory/$file.txt"
+             if [[ -f $overlay && ! -L $overlay ]]; then printf '\n'; cat -- "$overlay"; fi)
   done
   return "$rc"
 }

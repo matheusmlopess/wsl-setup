@@ -35,7 +35,7 @@ while IFS= read -r line || [[ $line ]]; do
   else
     printf '[OPTIONAL] %s missing or unavailable from configured repositories\n' "$PKG"
   fi
-done < "$SCRIPT_DIR/packages-desired.txt"
+done < <(manifest_lines packages-desired.txt)
 
 printf '\nCLI tools and shell configuration\n'
 source "$SCRIPT_DIR/lib/health.sh"

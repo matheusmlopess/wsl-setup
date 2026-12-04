@@ -11,8 +11,8 @@ Public checkout --> ~/.local/bin/wsl-setup --> Setup --> Check
 ```
 
 ```bash
-git clone https://github.com/matheusmlopess/wsl-setup ~/repo/wsl_setup
-bash ~/repo/wsl_setup/wsl-setup install-cli
+git clone https://github.com/matheusmlopess/wsl-setup ~/repo/tooling/wsl-setup
+bash ~/repo/tooling/wsl-setup/wsl-setup install-cli
 wsl-setup setup --dry-run
 wsl-setup setup
 wsl-setup check
@@ -82,10 +82,10 @@ Create a key once on the source machine. Keep a secure copy outside Git so you c
 ```bash
 wsl-setup profile keygen
 wsl-setup snapshot save
-wsl-setup profile export ~/repo/wsl-setup-profile/profile.tar.gpg
-git -C ~/repo/wsl-setup-profile add profile.tar.gpg
-git -C ~/repo/wsl-setup-profile commit -m "Update encrypted workstation profile"
-git -C ~/repo/wsl-setup-profile push
+wsl-setup profile export ~/repo/tooling/wsl-setup-profile/profile.tar.gpg
+git -C ~/repo/tooling/wsl-setup-profile add profile.tar.gpg
+git -C ~/repo/tooling/wsl-setup-profile commit -m "Update encrypted workstation profile"
+git -C ~/repo/tooling/wsl-setup-profile push
 ```
 
 On a new instance, clone and install the public tool using the quick start above. Sign in to GitHub and configure git credentials with `gh auth login` and `gh auth setup-git` if needed. Transfer the key separately, set its mode to `600`, then preview and apply the private profile:
@@ -96,6 +96,64 @@ wsl-setup profile restore --repo https://github.com/YOUR_USER/wsl-setup-profile.
 ```
 
 The preview decrypts in a private temporary directory and lists affected paths. Apply verifies file checksums, saves a local version of existing configuration before replacements, and leaves unrelated files alone. Restart the shell and CLI sessions afterward. GitHub and assistant account authentication can be set up separately. If the private repository is already cloned, use `--archive /path/to/profile.tar.gpg` in place of `--repo`.
+
+## Separate environments
+
+```text
+This machine --env export NAME--> envs/NAME/profile.tar.gpg (key NAME)
+envs/A + envs/B --env merge A B --into C--> envs/C
+envs/NAME --env apply NAME--> this machine (append or replace)
+```
+
+Name the machine once and create its key. The key never goes into Git; copy it out of band to any machine that should read this environment.
+
+```bash
+wsl-setup env init personal --repo-dir ~/repo/tooling/wsl-setup-profile
+wsl-setup env keygen personal
+wsl-setup env export personal            # preview
+wsl-setup env export personal --apply    # writes envs/personal/profile.tar.gpg
+```
+
+Compare before changing anything. `@local` is the live machine:
+
+```bash
+wsl-setup env list
+wsl-setup env diff enterprise personal
+wsl-setup env diff enterprise @local
+```
+
+Build a lab that has everything both environments have, or update one from another. Each needs the keys of the environments it reads and writes:
+
+```bash
+wsl-setup env keygen aggregated
+wsl-setup env merge enterprise personal --into aggregated           # preview
+wsl-setup env merge enterprise personal --into aggregated --apply
+wsl-setup env merge personal --into enterprise --key enterprise=/path/to/enterprise.key
+```
+
+Bring an environment onto this machine. `append` (default) keeps every local line and value, adds what is missing in a marked block, and lists conflicts. `replace` overwrites files like `profile restore`. Both save a snapshot before writing.
+
+```bash
+wsl-setup env apply enterprise
+wsl-setup env apply enterprise --apply
+wsl-setup env apply enterprise --prefer enterprise --apply   # enterprise values win conflicts
+wsl-setup setup --dry-run                                    # tools added by the overlay
+```
+
+Boundary rules live in `~/.config/wsl-setup/env.json`:
+
+```json
+{
+  "this": "personal",
+  "profile_repo": "/home/me/repo/tooling/wsl-setup-profile",
+  "private_memory": {"personal": ["*-repo-personal", "*-repo-personal-*"]},
+  "blocked_origins": {"personal": ["enterprise"]}
+}
+```
+
+`private_memory` keeps a project's Claude memory (matched on its `~/.claude/projects` folder name) inside the owning environment. `blocked_origins` keeps memory that came from the listed environments out of the key's environment. Files written by `env apply` remember their origin in `~/.config/wsl-setup/origins.json`, so a later export keeps the rule.
+
+Per-environment packages go in `~/.config/wsl-setup/inventory/{packages-desired,npm-globals,python-globals}.txt`, in the same format as the base lists in this repository.
 
 ## Git inventory sync
 
@@ -127,7 +185,7 @@ Local Git ---> Preview --> Publish fixture --> Verify scope and secret gate
 WSL2 --------> Fresh Bash and Zsh --> Check fixture CLI
 ```
 
-Run `bash tests/container-smoke.sh` to exercise install, rerun, shell startup, and teardown on all four distro images using Docker. Pass one of the image names from the workflow to run a single case. `bash tests/sync-smoke.sh` uses a local Git remote. On WSL2, `bash tests/smoke.sh wsl` checks Bash and Zsh startup using a temporary home and a fixture CLI.
+Run `bash tests/container-smoke.sh` to exercise install, rerun, shell startup, and teardown on all four distro images using Docker. Pass one of the image names from the workflow to run a single case. `bash tests/sync-smoke.sh` uses a local Git remote. `bash tests/env-smoke.sh` runs two fixture machines through export, diff, merge, apply, boundary rules, the package overlay and the legacy profile file. On WSL2, `bash tests/smoke.sh wsl` checks Bash and Zsh startup using a temporary home and a fixture CLI.
 
 ## Agent-assisted setup
 
