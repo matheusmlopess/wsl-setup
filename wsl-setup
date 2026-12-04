@@ -11,6 +11,7 @@ Usage: wsl-setup <command> [options]
   check          Check packages, tools, and shell configuration
   snapshot       Save dated local copies of dotfiles and assistant settings
   profile        Export or restore an encrypted personal profile
+  env            Keep named environments apart, compare, merge and port them
   sync           Preview or publish an environment snapshot
   teardown       Preview or roll back the setup
 
@@ -21,7 +22,7 @@ HELP
 command=${1:-help}
 case "$command" in
   help|-h|--help) usage; exit 0 ;;
-  install-cli|uninstall-cli|setup|check|snapshot|profile|sync|teardown) shift ;;
+  install-cli|uninstall-cli|setup|check|snapshot|profile|env|sync|teardown) shift ;;
   *) printf 'Unknown command: %s\n' "$command" >&2; usage >&2; exit 2 ;;
 esac
 
@@ -31,6 +32,7 @@ case "$command" in
   setup|check|sync|teardown) exec bash "$repo/$command.sh" "$@" ;;
   snapshot) exec python3 -B "$repo/lib/snapshot.py" "$@" ;;
   profile) exec python3 -B "$repo/lib/profile.py" "$@" ;;
+  env) exec python3 -B "$repo/lib/env.py" "$@" ;;
 esac
 
 if (( $# )); then usage >&2; exit 2; fi

@@ -110,6 +110,19 @@ read_package() {
   esac
 }
 
+# Private per-environment additions written by `wsl-setup env apply`. They stay out
+# of this public checkout and out of sync.sh, which publishes the base lists only.
+INVENTORY_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/wsl-setup/inventory"
+
+# Prints a base manifest followed by the environment overlay, first entry wins.
+manifest_lines() {
+  local overlay="$INVENTORY_DIR/$1"
+  {
+    cat -- "$SCRIPT_DIR/$1"
+    if [[ -f $overlay && ! -L $overlay ]]; then printf '\n'; cat -- "$overlay"; fi
+  } | awk '/^[[:space:]]*(#|$)/ { next } { key = (NF >= 3) ? $2 : $1; sub(/:.*/, "", key); if (!seen[key]++) print }'
+}
+
 tool_entries() {
   local entry rest
   while read -r entry rest || [[ $entry ]]; do
