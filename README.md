@@ -193,4 +193,4 @@ flowchart LR
 
 The single-file `profile export/restore` workflow still works. A `profile.tar.gpg` at the root of the private repository is read as the `enterprise` environment.
 
-[Full usage guide](docs/usage.md) | [Manual user tests](docs/user-tests/README.md) | [Agent instructions](AGENTS.md) | [Starter templates](templates/README.md)
+[How it works](docs/HOW-IT-WORKS.md) | [Full usage guide](docs/usage.md) | [Manual user tests](docs/user-tests/README.md) | [Agent instructions](AGENTS.md) | [Starter templates](templates/README.md)
