@@ -87,8 +87,8 @@ Save --> Encrypt --> Private repo --> Preview on new machine --> Apply
 Run as your normal user. Setup calls `sudo` for missing system packages. Supported package managers are APT, DNF, Pacman, and Zypper.
 
 ```bash
-git clone https://github.com/matheusmlopess/wsl-setup ~/repo/tooling/wsl-setup
-bash ~/repo/tooling/wsl-setup/wsl-setup install-cli
+git clone https://github.com/matheusmlopess/wsl-setup ~/repo/wsl-setup
+bash ~/repo/wsl-setup/wsl-setup install-cli
 export PATH="$HOME/.local/bin:$PATH"
 
 wsl-setup setup --dry-run
@@ -118,10 +118,10 @@ Install GnuPG as well as Git and Python 3. On the source machine, create the key
 ```bash
 wsl-setup profile keygen
 wsl-setup snapshot save
-wsl-setup profile export ~/repo/tooling/wsl-setup-profile/profile.tar.gpg
-git -C ~/repo/tooling/wsl-setup-profile add -- profile.tar.gpg
-git -C ~/repo/tooling/wsl-setup-profile commit -m "Update encrypted workstation profile"
-git -C ~/repo/tooling/wsl-setup-profile push
+wsl-setup profile export ~/repo/wsl-setup-profile/profile.tar.gpg
+git -C ~/repo/wsl-setup-profile add -- profile.tar.gpg
+git -C ~/repo/wsl-setup-profile commit -m "Update encrypted workstation profile"
+git -C ~/repo/wsl-setup-profile push
 ```
 
 On the new machine, install the public tool, authenticate Git for the private repository, and transfer the key separately. Replace `YOUR_USER` and the key path, then preview:

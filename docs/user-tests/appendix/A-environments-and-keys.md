@@ -15,7 +15,7 @@ Every `env` command names environments and needs their keys. File 4 creates them
 | **Environment** | a named, encrypted copy of a machine's configuration, possibly combined from several | `wsl-setup-profile/envs/<name>/profile.tar.gpg` |
 | **This machine's environment** | the name a machine exports itself as | `~/.config/wsl-setup/env.json` → `"this"` |
 | **Key** | a random passphrase that encrypts and decrypts **one** environment | `~/.local/state/wsl-setup/keys/<name>.key` (mode 600) |
-| **Profile repository** | a private git repo holding the encrypted archives; it never holds keys | e.g. `~/repo/tooling/wsl-setup-profile` |
+| **Profile repository** | a private git repo holding the encrypted archives; it never holds keys | e.g. `~/repo/wsl-setup-profile` |
 
 A machine and an environment are different things. Your personal laptop *is* the `personal` machine and *exports*
 the `personal` environment; it can also *read* `enterprise` and *build* `aggregated` if it holds those keys.

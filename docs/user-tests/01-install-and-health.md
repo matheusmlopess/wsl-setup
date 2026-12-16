@@ -43,7 +43,7 @@ Example:
 Installed ~/uat-wsl/personal/.local/bin/wsl-setup
 Add this line to your shell startup file and open a new terminal:
 export PATH="$HOME/.local/bin:$PATH"
-lrwxrwxrwx 1 you you 45 Dec  3 11:32 wsl-setup -> /home/you/repo/tooling/wsl-setup/wsl-setup
+lrwxrwxrwx 1 you you 45 Dec  3 11:32 wsl-setup -> /home/you/repo/wsl-setup/wsl-setup
 ```
 
 **Check:** a symlink to the checkout, nothing copied. Running it again says `Already installed at …`.

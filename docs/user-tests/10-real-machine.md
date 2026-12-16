@@ -7,7 +7,7 @@ each says what. Nothing here commits or pushes. Concepts: [A](appendix/A-environ
 [Index](README.md) · previous: [9. Agent plugins](09-agent-plugins.md)
 
 Assumed starting state (run the first-time commands in brackets if yours differs):
-- this machine is the `personal` environment (`wsl-setup env init personal --repo-dir ~/repo/tooling/wsl-setup-profile`);
+- this machine is the `personal` environment (`wsl-setup env init personal --repo-dir ~/repo/wsl-setup-profile`);
 - it has `~/.local/state/wsl-setup/keys/personal.key` (`env keygen personal`) and an exported
   `envs/personal/profile.tar.gpg` (`env export personal --apply`);
 - tools only this machine needs are in its overlay `~/.config/wsl-setup/inventory/` (Appendix E);
@@ -115,7 +115,7 @@ Create two fine-grained PATs first (github.com/settings/personal-access-tokens),
 terminal:
 
 ```bash
-bash ~/repo/tooling/GPTplugins/plugins/github-cli-token-switcher/scripts/gh-token-switcher.sh install
+bash ~/repo/GPTplugins/plugins/github-cli-token-switcher/scripts/gh-token-switcher.sh install
 export PATH="$HOME/.local/bin:$PATH"; rehash
 command -v gh                                     # ~/.local/bin/gh
 gh-token setup                                    # real PATs; GnuPG asks for a vault passphrase
@@ -167,7 +167,7 @@ Git's account is then whatever you signed in with there; it doesn't follow `gh-t
 ## 10.8 The skill in a real Claude Code session
 
 ```bash
-claude plugin marketplace add ~/repo/tooling/GPTplugins
+claude plugin marketplace add ~/repo/GPTplugins
 claude plugin install github-cli-token-switcher@gptplugins
 ```
 
@@ -184,7 +184,7 @@ Start a new session in any folder and ask, one at a time:
 **Check:** every row behaves as described. An agent that prints a token, changes your default unasked, or retries
 with the other profile after a failure is a ❌; note which ask.
 
-For Codex the same: `codex plugin marketplace add ~/repo/tooling/GPTplugins` then `codex plugin add
+For Codex the same: `codex plugin marketplace add ~/repo/GPTplugins` then `codex plugin add
 github-cli-token-switcher@gptplugins`, restart Codex.
 
 ## 10.9 Decide what to commit, then clean up
@@ -192,9 +192,9 @@ github-cli-token-switcher@gptplugins`, restart Codex.
 Nothing has been committed. What's waiting:
 
 ```bash
-git -C ~/repo/tooling/wsl-setup status --short
-git -C ~/repo/tooling/GPTplugins status --short
-git -C ~/repo/tooling/wsl-setup-profile status --short
+git -C ~/repo/wsl-setup status --short
+git -C ~/repo/GPTplugins status --short
+git -C ~/repo/wsl-setup-profile status --short
 ```
 
 | Repo | Pending | Note |

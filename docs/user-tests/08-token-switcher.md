@@ -1,7 +1,7 @@
 # 8. The GitHub CLI token switcher (sandbox, fake tokens)
 
 <!-- version: 1.0.0 -->
-Source: `~/repo/tooling/GPTplugins/plugins/github-cli-token-switcher` (v2.1.1). Concept:
+Source: `~/repo/GPTplugins/plugins/github-cli-token-switcher` (v2.1.1). Concept:
 [G. Token switcher](appendix/G-token-switcher.md).
 [Index](README.md) · previous: [7. Package overlay and sync](07-package-overlay-and-sync.md) · next:
 [9. Agent plugins](09-agent-plugins.md)
@@ -25,7 +25,7 @@ env -i HOME=$G GNUPGHOME=$G/.gnupg TERM=$TERM PATH=$G/.local/bin:$S/ghbin:/usr/b
 You are now in the sandbox shell (prompt `bash-5.2$`). Every command until 8.14 runs **inside** it.
 
 ```bash
-SW=/home/$(id -un)/repo/tooling/GPTplugins/plugins/github-cli-token-switcher/scripts/gh-token-switcher.sh
+SW=/home/$(id -un)/repo/GPTplugins/plugins/github-cli-token-switcher/scripts/gh-token-switcher.sh
 bash $SW install
 ls -l ~/.local/bin; command -v gh
 ```
@@ -323,9 +323,9 @@ GitHub repository with `Auth failed`: the fake personal token can't see your pri
 Back in your normal terminal:
 
 ```bash
-T=~/repo/tooling/GPTplugins/plugins/github-cli-token-switcher/tests/verify.sh
+T=~/repo/GPTplugins/plugins/github-cli-token-switcher/tests/verify.sh
 bash $T
-WSL_SETUP_CHECK=~/repo/tooling/wsl-setup/check.sh bash $T | tail -2
+WSL_SETUP_CHECK=~/repo/wsl-setup/check.sh bash $T | tail -2
 ```
 
 Example:
