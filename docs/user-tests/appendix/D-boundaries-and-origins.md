@@ -33,7 +33,8 @@ They are stored per machine in `~/.config/wsl-setup/env.json`:
 | `blocked_origins.TARGET` | memory whose origin is listed never enters TARGET | the file's `origin` (Appendix B) |
 
 Claude Code names a project's folder after its path, with `/` replaced by `-`: `~/repo/personal/budget` becomes
-`-home-<you>-repo-personal-budget`. Hence `*-repo-personal-*`.
+`-home-<you>-repo-personal-budget`. Hence `*-repo-personal-*`. A private project that sits directly in `~/repo`
+doesn't match it: add `*-repo-budget` and `*-repo-budget-*` for `~/repo/budget`.
 
 ## Where the rules run
 

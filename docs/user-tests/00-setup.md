@@ -10,7 +10,7 @@ Every test from 1 to 9 runs against folders under `~/uat-wsl`. A "machine" is ju
 ~/uat-wsl/
 ├── personal/        HOME of the fake personal machine
 ├── enterprise/      HOME of the fake enterprise machine
-├── profile-repo/    stands in for ~/repo/tooling/wsl-setup-profile (a plain local git repo, no remote)
+├── profile-repo/    stands in for ~/repo/wsl-setup-profile (a plain local git repo, no remote)
 ├── legacy-repo/     for the single-profile tests in file 3
 ├── gh-home/         HOME for the token switcher tests (file 8)
 └── ghbin/gpg        sandbox-only GnuPG wrapper (file 8)
@@ -21,8 +21,8 @@ Every test from 1 to 9 runs against folders under `~/uat-wsl`. A "machine" is ju
 ```bash
 command -v git python3 gpg jq gh claude codex
 gpg --version | head -1
-git -C ~/repo/tooling/wsl-setup log -1 --oneline
-git -C ~/repo/tooling/GPTplugins log -1 --oneline
+git -C ~/repo/wsl-setup log -1 --oneline
+git -C ~/repo/GPTplugins log -1 --oneline
 ```
 
 Example:
@@ -96,7 +96,7 @@ memory folder of a project at `~/repo/personal/budget`. That name is what the bo
 Paste these into the same terminal. Re-paste them if you open a new terminal.
 
 ```bash
-S=~/uat-wsl; p=$S/personal; e=$S/enterprise; W=~/repo/tooling/wsl-setup/wsl-setup
+S=~/uat-wsl; p=$S/personal; e=$S/enterprise; W=~/repo/wsl-setup/wsl-setup
 as_p() { HOME=$p bash "$W" "$@"; }      # run wsl-setup as the personal machine
 as_e() { HOME=$e bash "$W" "$@"; }      # run wsl-setup as the enterprise machine
 as_p --help | head -3

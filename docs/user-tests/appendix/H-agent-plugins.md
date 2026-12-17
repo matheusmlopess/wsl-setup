@@ -31,7 +31,7 @@ Nothing is copied between the two: a change to `SKILL.md` or a script reaches bo
 
 | | Claude Code | Codex |
 |---|---|---|
-| register | `/plugin marketplace add ~/repo/tooling/GPTplugins` or `claude plugin marketplace add …` | `codex plugin marketplace add ~/repo/tooling/GPTplugins` |
+| register | `/plugin marketplace add ~/repo/GPTplugins` or `claude plugin marketplace add …` | `codex plugin marketplace add ~/repo/GPTplugins` |
 | install | `/plugin install github-cli-token-switcher@gptplugins` | `codex plugin add github-cli-token-switcher@gptplugins` |
 | refresh | `claude plugin marketplace update gptplugins` + `claude plugin update github-cli-token-switcher@gptplugins` | `codex plugin add …` again |
 | then | restart the session | restart Codex |

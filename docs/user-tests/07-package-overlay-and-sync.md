@@ -30,7 +30,7 @@ carries on).
 each package kept:
 
 ```bash
-R=~/repo/tooling/wsl-setup   # set before HOME changes, or ~ points into the fake machine
+R=~/repo/wsl-setup   # set before HOME changes, or ~ points into the fake machine
 HOME=$p SCRIPT_DIR=$R bash -c 'source "$SCRIPT_DIR/lib/common.sh"; manifest_lines npm-globals.txt'
 ```
 
@@ -66,8 +66,8 @@ Example:
 `sync` publishes the package inventory to the **public** wsl-setup repo. The overlay must never go there.
 
 ```bash
-grep -n 'manifest_lines\|INVENTORY_DIR\|wsl-setup/inventory' ~/repo/tooling/wsl-setup/sync.sh; echo "grep exit: $?"
-sed -n '/^snapshot_packages()/,/^}/p' ~/repo/tooling/wsl-setup/lib/common.sh
+grep -n 'manifest_lines\|INVENTORY_DIR\|wsl-setup/inventory' ~/repo/wsl-setup/sync.sh; echo "grep exit: $?"
+sed -n '/^snapshot_packages()/,/^}/p' ~/repo/wsl-setup/lib/common.sh
 as_p sync --dry-run; echo "exit=$?"
 ```
 
@@ -104,7 +104,7 @@ exit=1
 ## 7.5 The automated tests
 
 ```bash
-cd ~/repo/tooling/wsl-setup
+cd ~/repo/wsl-setup
 bash tests/env-smoke.sh
 bash tests/sync-smoke.sh 2>&1 | tail -1
 cd - >/dev/null

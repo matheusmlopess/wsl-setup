@@ -10,7 +10,7 @@ real Claude Code and Codex settings don't change. 10.8 installs it for real.
 ## 9.1 Validate the manifests
 
 ```bash
-cd ~/repo/tooling/GPTplugins
+cd ~/repo/GPTplugins
 claude plugin validate . | tail -1
 claude plugin validate plugins/github-cli-token-switcher | tail -1
 git diff --quiet -- plugins/github-cli-token-switcher/.codex-plugin plugins/github-cli-token-switcher/plugin.json && echo "codex manifest unchanged"
@@ -32,7 +32,7 @@ plugins than this one, that's fine: these tests only look at `github-cli-token-s
 
 ```bash
 export CLAUDE_CONFIG_DIR=~/uat-wsl/claude-cfg; mkdir -p $CLAUDE_CONFIG_DIR
-claude plugin marketplace add ~/repo/tooling/GPTplugins
+claude plugin marketplace add ~/repo/GPTplugins
 claude plugin install github-cli-token-switcher@gptplugins
 claude plugin list | sed -n '1,7p'
 ```
@@ -46,7 +46,7 @@ Installed plugins:
 
   ❯ github-cli-token-switcher@gptplugins
     Version: 2.1.1
-    Read from: /home/you/repo/tooling/GPTplugins/plugins/github-cli-token-switcher
+    Read from: /home/you/repo/GPTplugins/plugins/github-cli-token-switcher
     Scope: user
     Status: ✔ enabled
 ```
@@ -86,7 +86,7 @@ tells the agent how to use `gh` safely. About 36 tokens per session; the full sk
 
 ```bash
 export CODEX_HOME=~/uat-wsl/codex-home; mkdir -p $CODEX_HOME
-codex plugin marketplace add ~/repo/tooling/GPTplugins
+codex plugin marketplace add ~/repo/GPTplugins
 codex plugin add github-cli-token-switcher@gptplugins
 codex plugin list | grep -E '^PLUGIN|^github-cli-token-switcher'
 unset CODEX_HOME
@@ -95,12 +95,12 @@ unset CODEX_HOME
 Example:
 
 ```text
-Added marketplace `gptplugins` from /home/you/repo/tooling/GPTplugins.
-Installed marketplace root: /home/you/repo/tooling/GPTplugins
+Added marketplace `gptplugins` from /home/you/repo/GPTplugins.
+Installed marketplace root: /home/you/repo/GPTplugins
 Added plugin `github-cli-token-switcher` from marketplace `gptplugins`.
 Installed plugin root: ~/uat-wsl/codex-home/plugins/cache/gptplugins/github-cli-token-switcher/2.1.1
 PLUGIN                                STATUS              VERSION  SOURCE
-github-cli-token-switcher@gptplugins  installed, enabled  2.1.1    /home/you/repo/tooling/GPTplugins/plugins/github-cli-token-switcher
+github-cli-token-switcher@gptplugins  installed, enabled  2.1.1    /home/you/repo/GPTplugins/plugins/github-cli-token-switcher
 ```
 
 **Check:** same id and version as Claude Code. Codex reads `.agents/plugins/marketplace.json`; Claude Code reads
@@ -113,7 +113,7 @@ github-cli-token-switcher@gptplugins  installed, enabled  2.1.1    /home/you/rep
 Work on a copy, never on the checkout:
 
 ```bash
-rm -rf ~/uat-wsl/gptcopy && cp -r ~/repo/tooling/GPTplugins ~/uat-wsl/gptcopy && cd ~/uat-wsl/gptcopy
+rm -rf ~/uat-wsl/gptcopy && cp -r ~/repo/GPTplugins ~/uat-wsl/gptcopy && cd ~/uat-wsl/gptcopy
 sed -i 's/"version": "2.1.1"/"version": "2.1.2"/' plugins/github-cli-token-switcher/.claude-plugin/plugin.json
 bash plugins/github-cli-token-switcher/tests/verify.sh; echo "exit=$?"
 claude plugin validate . | tail -3

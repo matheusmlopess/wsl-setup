@@ -11,8 +11,8 @@ Public checkout --> ~/.local/bin/wsl-setup --> Setup --> Check
 ```
 
 ```bash
-git clone https://github.com/matheusmlopess/wsl-setup ~/repo/tooling/wsl-setup
-bash ~/repo/tooling/wsl-setup/wsl-setup install-cli
+git clone https://github.com/matheusmlopess/wsl-setup ~/repo/wsl-setup
+bash ~/repo/wsl-setup/wsl-setup install-cli
 wsl-setup setup --dry-run
 wsl-setup setup
 wsl-setup check
@@ -82,10 +82,10 @@ Create a key once on the source machine. Keep a secure copy outside Git so you c
 ```bash
 wsl-setup profile keygen
 wsl-setup snapshot save
-wsl-setup profile export ~/repo/tooling/wsl-setup-profile/profile.tar.gpg
-git -C ~/repo/tooling/wsl-setup-profile add profile.tar.gpg
-git -C ~/repo/tooling/wsl-setup-profile commit -m "Update encrypted workstation profile"
-git -C ~/repo/tooling/wsl-setup-profile push
+wsl-setup profile export ~/repo/wsl-setup-profile/profile.tar.gpg
+git -C ~/repo/wsl-setup-profile add profile.tar.gpg
+git -C ~/repo/wsl-setup-profile commit -m "Update encrypted workstation profile"
+git -C ~/repo/wsl-setup-profile push
 ```
 
 On a new instance, clone and install the public tool using the quick start above. Sign in to GitHub and configure git credentials with `gh auth login` and `gh auth setup-git` if needed. Transfer the key separately, set its mode to `600`, then preview and apply the private profile:
@@ -108,7 +108,7 @@ envs/NAME --env apply NAME--> this machine (append or replace)
 Name the machine once and create its key. The key never goes into Git; copy it out of band to any machine that should read this environment.
 
 ```bash
-wsl-setup env init personal --repo-dir ~/repo/tooling/wsl-setup-profile
+wsl-setup env init personal --repo-dir ~/repo/wsl-setup-profile
 wsl-setup env keygen personal
 wsl-setup env export personal            # preview
 wsl-setup env export personal --apply    # writes envs/personal/profile.tar.gpg
@@ -145,13 +145,13 @@ Boundary rules live in `~/.config/wsl-setup/env.json`:
 ```json
 {
   "this": "personal",
-  "profile_repo": "/home/me/repo/tooling/wsl-setup-profile",
+  "profile_repo": "/home/me/repo/wsl-setup-profile",
   "private_memory": {"personal": ["*-repo-personal", "*-repo-personal-*"]},
   "blocked_origins": {"personal": ["enterprise"]}
 }
 ```
 
-`private_memory` keeps a project's Claude memory (matched on its `~/.claude/projects` folder name) inside the owning environment. `blocked_origins` keeps memory that came from the listed environments out of the key's environment. Files written by `env apply` remember their origin in `~/.config/wsl-setup/origins.json`, so a later export keeps the rule.
+`private_memory` keeps a project's Claude memory (matched on its `~/.claude/projects` folder name) inside the owning environment. The defaults only cover projects under a `personal/` folder. If yours sit directly in `~/repo`, add each private project by name, such as `"*-repo-budget"` and `"*-repo-budget-*"`. `blocked_origins` keeps memory that came from the listed environments out of the key's environment. Files written by `env apply` remember their origin in `~/.config/wsl-setup/origins.json`, so a later export keeps the rule.
 
 Per-environment packages go in `~/.config/wsl-setup/inventory/{packages-desired,npm-globals,python-globals}.txt`, in the same format as the base lists in this repository.
 
